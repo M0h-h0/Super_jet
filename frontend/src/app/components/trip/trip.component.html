@@ -1,0 +1,154 @@
+<div class="view-container">
+  <div class="header-actions">
+    <div class="title-group">
+      <h1>Available Trips</h1>
+      <p>Browse and book your next journey with JetTravel</p>
+    </div>
+    <button class="primary-btn pulse" (click)="openAddModal()" *ngIf="authService.isAdmin$ | async">
+      <span class="icon">+</span> Create New Trip
+    </button>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon coach">🚌</div>
+      <div class="stat-info">
+        <h3>{{ trips.length }}</h3>
+        <p>Active Trips</p>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon route">🏷️</div>
+      <div class="stat-info">
+        <h3>{{ getUniqueBuses() }}</h3>
+        <p>Unique Buses</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="content-card">
+    <div class="card-header">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" [(ngModel)]="searchText" placeholder="Search by Bus or Route ID...">
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="premium-table">
+        <thead>
+          <tr>
+            <th>Trip ID</th>
+            <th>Bus ID</th>
+            <th>Route</th>
+            <th>Arrival Time</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let trip of filteredTrips" class="fade-in">
+            <td><span class="badge">#{{ trip.id }}</span></td>
+            <td>
+              <div class="bus-badge">
+                <span class="icon">🚌</span> {{ trip.bus_id }}
+              </div>
+            </td>
+            <td>
+              <div class="route-info">
+                <span class="icon">📍</span> Path {{ trip.route_id }}
+              </div>
+            </td>
+            <td>
+              <div class="time-cell">
+                <span class="icon">🕒</span> {{ formatDate(trip.arrival_time) }}
+              </div>
+            </td>
+            <td>
+              <div class="action-buttons">
+                <!-- User Action -->
+                <button class="book-btn" (click)="openBookingModal(trip)">
+                  Book Now
+                </button>
+                
+                <!-- Admin Actions -->
+                <ng-container *ngIf="authService.isAdmin$ | async">
+                  <button class="action-btn edit" (click)="openEditModal(trip)" title="Edit">✏️</button>
+                  <button class="action-btn delete" (click)="deleteTrip(trip)" title="Delete">🗑️</button>
+                </ng-container>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Admin Add/Edit Modal -->
+<div class="modal-overlay" *ngIf="showAddModal || showEditModal">
+  <div class="modal-content glass">
+    <div class="modal-header">
+      <h2>{{ showEditModal ? 'Update Trip' : 'Create New Trip' }}</h2>
+      <button class="close-btn" (click)="closeModals()">×</button>
+    </div>
+    <div class="modal-body">
+      <form #tripForm="ngForm">
+        <div class="two-col">
+          <div class="form-group">
+            <label>Bus ID</label>
+            <input type="number" [(ngModel)]="activeTrip.bus_id" name="bus_id" required>
+          </div>
+          <div class="form-group">
+            <label>Route ID</label>
+            <input type="number" [(ngModel)]="activeTrip.route_id" name="route_id" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Arrival Date & Time</label>
+          <input type="datetime-local" [(ngModel)]="activeTrip.arrival_time" name="arrival_time" required>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="secondary-btn" (click)="closeModals()">Cancel</button>
+      <button class="primary-btn" (click)="saveTrip()" [disabled]="!tripForm.form.valid">
+        {{ showEditModal ? 'Update Trip' : 'Create Trip' }}
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- User Booking Modal -->
+<div class="modal-overlay" *ngIf="showBookingModal">
+  <div class="modal-content glass booking-modal">
+    <div class="modal-header">
+      <h2>Confirm Your Booking</h2>
+      <button class="close-btn" (click)="closeModals()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="trip-summary">
+        <div class="summary-item">
+          <span class="label">Trip</span>
+          <span class="value">#{{ activeTrip.id }}</span>
+        </div>
+        <div class="summary-item">
+          <span class="label">Time</span>
+          <span class="value">{{ formatDate(activeTrip.arrival_time || '') }}</span>
+        </div>
+      </div>
+      
+      <div class="form-group mt-large">
+        <label>Passenger Name</label>
+        <input type="text" [(ngModel)]="passengerName" placeholder="Enter your full name" required>
+      </div>
+      
+      <p class="status-msg" [class.success]="bookingStatus.includes('Success')">{{ bookingStatus }}</p>
+    </div>
+    <div class="modal-footer">
+      <button class="secondary-btn" (click)="closeModals()">Cancel</button>
+      <button class="primary-btn book-confirm" (click)="confirmBooking()" [disabled]="!passengerName || bookingStatus.includes('Processing')">
+        Confirm Booking
+      </button>
+    </div>
+  </div>
+</div>
