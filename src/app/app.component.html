@@ -1,0 +1,77 @@
+<div class="app-container" [class.full-width]="isLoginPage()">
+  <aside class="sidebar" *ngIf="!isLoginPage()">
+    <div class="logo">
+      <span class="logo-icon">✈️</span>
+      <span class="logo-text">Jet<span>Travel</span></span>
+    </div>
+    
+    <nav class="nav-menu">
+      <!-- Common Items -->
+      <a routerLink="/trip" routerLinkActive="active" class="nav-item">
+        <span class="icon">🚀</span>
+        <span>Browse Trips</span>
+      </a>
+
+      <!-- User Specific -->
+      <a routerLink="/my-bookings" routerLinkActive="active" class="nav-item user-specific">
+        <span class="icon">🎒</span>
+        <span>My Bookings</span>
+      </a>
+
+      <!-- Admin Specific -->
+      <ng-container *ngIf="authService.isAdmin$ | async">
+        <a routerLink="/bus" routerLinkActive="active" class="nav-item">
+          <span class="icon">🚌</span>
+          <span>Buses</span>
+        </a>
+        <a routerLink="/country" routerLinkActive="active" class="nav-item">
+          <span class="icon">🌍</span>
+          <span>Countries</span>
+        </a>
+        <a routerLink="/route" routerLinkActive="active" class="nav-item">
+          <span class="icon">🗺️</span>
+          <span>Routes</span>
+        </a>
+        <a routerLink="/ticket" routerLinkActive="active" class="nav-item">
+          <span class="icon">🎟️</span>
+          <span>Manage Tickets</span>
+        </a>
+      </ng-container>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-info" *ngIf="authService.currentUser$ | async as user; else guestInfo">
+        <div class="avatar">{{ user.username.substring(0, 2).toUpperCase() }}</div>
+        <div class="details">
+          <p class="name">{{ user.username }}</p>
+          <button class="logout-link" (click)="logout()">Sign Out</button>
+        </div>
+      </div>
+      <ng-template #guestInfo>
+        <div class="user-info">
+          <div class="avatar">GU</div>
+          <div class="details">
+            <p class="name">Guest</p>
+            <a routerLink="/login" class="logout-link">Sign In</a>
+          </div>
+        </div>
+      </ng-template>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="top-bar" *ngIf="!isLoginPage()">
+      <div class="search-bar">
+        <input type="text" placeholder="Quick search...">
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn">🔔</button>
+        <button class="icon-btn" routerLink="/profile">⚙️</button>
+      </div>
+    </header>
+
+    <section class="content-area">
+      <router-outlet></router-outlet>
+    </section>
+  </main>
+</div>

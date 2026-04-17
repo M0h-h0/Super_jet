@@ -1,0 +1,139 @@
+<div class="view-container">
+  <div class="header-actions">
+    <div class="title-group">
+      <h1>Bus Fleet Management</h1>
+      <p>Monitor and manage your transportation vehicles</p>
+    </div>
+    <button class="primary-btn" (click)="openAddModal()" *ngIf="authService.isAdmin$ | async">
+      <span class="icon">+</span> Add New Bus
+    </button>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon coach">🚌</div>
+      <div class="stat-info">
+        <h3>{{ getCoachCount() }}</h3>
+        <p>Active Coaches</p>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon capacity">👥</div>
+      <div class="stat-info">
+        <h3>{{ getTotalCapacity() }}</h3>
+        <p>Total Capacity</p>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon minibus">🚐</div>
+      <div class="stat-info">
+        <h3>{{ getTypeCount('MiniBus') }}</h3>
+        <p>Mini Buses</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="content-card">
+    <div class="card-header">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" [(ngModel)]="searchText" (input)="filterBuses()" placeholder="Filter by plate, marque or type...">
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="premium-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Plate Number</th>
+            <th>Type & Marque</th>
+            <th>Capacity</th>
+            <th *ngIf="authService.isAdmin$ | async">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let bus of filteredBuses" class="fade-in">
+            <td><span class="badge">#{{ bus.id }}</span></td>
+            <td>
+              <div class="status-cell">
+                <span class="status-dot online"></span>
+                <span class="bold">{{ bus.plate_number }}</span>
+              </div>
+            </td>
+            <td>
+              <div class="type-cell">
+                <span class="type-badge" [ngClass]="bus.type.toLowerCase()">{{ bus.type }}</span>
+                <span class="marque">{{ bus.marque }}</span>
+              </div>
+            </td>
+            <td>
+              <div class="capacity-cell">
+                <span class="val">{{ bus.capacity }}</span>
+                <span class="unit">seats</span>
+              </div>
+            </td>
+            <td *ngIf="authService.isAdmin$ | async">
+              <div class="action-buttons">
+                <button class="action-btn edit" (click)="openEditModal(bus)" title="Edit">✏️</button>
+                <button class="action-btn delete" (click)="deleteBus(bus)" title="Delete">🗑️</button>
+              </div>
+            </td>
+          </tr>
+          <tr *ngIf="filteredBuses.length === 0">
+            <td colspan="5" class="no-data">No buses found matching your search.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Add/Edit Modal -->
+<div class="modal-overlay" *ngIf="showAddModal || showEditModal">
+  <div class="modal-content glass">
+    <div class="modal-header">
+      <h2>{{ showEditModal ? 'Update Bus' : 'Add New Bus' }}</h2>
+      <button class="close-btn" (click)="closeModals()">×</button>
+    </div>
+    <div class="modal-body">
+      <form #busForm="ngForm">
+        <div class="form-group">
+          <label>Plate Number</label>
+          <div class="input-wrapper">
+            <span class="input-icon">🆔</span>
+            <input type="text" [(ngModel)]="activeBus.plate_number" name="plate_number" placeholder="e.g. ABC-123" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Marque / Brand</label>
+          <div class="input-wrapper">
+            <span class="input-icon">🏢</span>
+            <input type="text" [(ngModel)]="activeBus.marque" name="marque" placeholder="e.g. Mercedes" required>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Type</label>
+            <select [(ngModel)]="activeBus.type" name="type" required>
+              <option value="Coach">Coach</option>
+              <option value="MiniBus">MiniBus</option>
+              <option value="Coaster">Coaster</option>
+              <option value="Van">Van</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Capacity</label>
+            <input type="number" [(ngModel)]="activeBus.capacity" name="capacity" min="1" required>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="secondary-btn" (click)="closeModals()">Cancel</button>
+      <button class="primary-btn" (click)="saveBus()" [disabled]="!busForm.form.valid">
+        {{ showEditModal ? 'Save Changes' : 'Create Bus' }}
+      </button>
+    </div>
+  </div>
+</div>

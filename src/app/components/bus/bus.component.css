@@ -1,0 +1,48 @@
+.view-container { padding: 0 0 2rem 0; }
+.header-actions { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2.5rem; }
+.title-group h1 { font-size: 2.5rem; font-weight: 800; color: #1e293b; margin-bottom: 0.5rem; }
+.title-group p { color: #64748b; font-size: 1.1rem; }
+
+.primary-btn { background: #ff6b00; color: #ffffff; padding: 14px 28px; border-radius: 12px; border: none; font-weight: 700; display: flex; align-items: center; gap: 8px; cursor: pointer; transition: all 0.2s ease; box-shadow: 0 4px 6px rgba(255, 107, 0, 0.2); }
+.primary-btn:hover { background: #e05a00; transform: translateY(-2px); }
+
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem; margin-bottom: 2.5rem; }
+.stat-card { background: #ffffff; border: 1px solid #e5e7eb; border-radius: 20px; padding: 1.75rem; display: flex; align-items: center; gap: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+.stat-icon { font-size: 2.5rem; background: #fff7ed; color: #ff6b00; width: 64px; height: 64px; display: flex; align-items: center; justify-content: center; border-radius: 16px; }
+
+.content-card { background: #ffffff; border: 1px solid #e5e7eb; border-radius: 24px; overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
+.card-header { padding: 2rem; border-bottom: 1px solid #e5e7eb; }
+.search-box input { width: 100%; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 12px; padding: 1rem 1.25rem 1rem 3.5rem; color: #1f2937; outline: none; transition: all 0.3s; font-size: 1rem; }
+.search-box input:focus { border-color: #ff6b00; background: #ffffff; box-shadow: 0 0 0 3px rgba(255, 107, 0, 0.1); }
+
+.premium-table { width: 100%; border-collapse: separate; border-spacing: 0; }
+.premium-table th { padding: 1.5rem; font-size: 0.8rem; font-weight: 800; color: #6b7280; text-transform: uppercase; letter-spacing: 1px; border-bottom: 1px solid #e5e7eb; background: #f9fafb; }
+.premium-table td { padding: 1.5rem; border-bottom: 1px solid #f3f4f6; vertical-align: middle; color: #374151; font-weight: 500; }
+.premium-table tr:hover td { background: #fff7ed; }
+
+.badge { background: #fff7ed; color: #ff6b00; padding: 6px 12px; border-radius: 8px; font-weight: 700; font-family: monospace; font-size: 0.85rem; border: 1px solid rgba(255, 107, 0, 0.2); }
+.type-badge { padding: 6px 12px; border-radius: 8px; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; }
+.type-badge.coach { background: #e0f2fe; color: #0284c7; }
+.type-badge.minibus { background: #f1f5f9; color: #475569; }
+
+.action-buttons { display: flex; gap: 0.75rem; align-items: center; }
+.action-btn { width: 36px; height: 36px; border-radius: 8px; border: 1px solid #e5e7eb; background: #ffffff; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; color: #4b5563; }
+.action-btn:hover { background: #f9fafb; border-color: #d1d5db; color: #1f2937; }
+
+/* Modal */
+.modal-overlay { position: fixed; inset: 0; background: rgba(30, 41, 59, 0.5); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; z-index: 2000; }
+.modal-content { background: #ffffff; border: none; border-radius: 24px; width: 90%; max-width: 550px; padding: 2.5rem; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1); }
+.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; }
+.modal-header h2 { font-size: 1.5rem; font-weight: 800; color: #1f2937; margin: 0;}
+.close-btn { background: none; border: none; font-size: 1.5rem; color: #6b7280; cursor: pointer; }
+
+.form-group { margin-bottom: 1.25rem; }
+.form-group label { display: block; margin-bottom: 0.5rem; color: #4b5563; font-weight: 500; font-size: 0.875rem; }
+input { width: 100%; background: #ffffff; border: 1px solid #d1d5db; border-radius: 12px; padding: 0.875rem; color: #1f2937; font-size: 1rem; }
+input:focus { border-color: #ff6b00; outline: none; box-shadow: 0 0 0 3px rgba(255, 107, 0, 0.1); }
+.modal-footer { display: flex; gap: 1rem; justify-content: flex-end; margin-top: 2.5rem; }
+.secondary-btn { background: #f3f4f6; color: #374151; padding: 12px 24px; border-radius: 12px; border: 1px solid #d1d5db; font-weight: 600; cursor: pointer; }
+.secondary-btn:hover { background: #e5e7eb; }
+
+.fade-in { animation: fadeInRow 0.5s ease-out forwards; }
+@keyframes fadeInRow { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: translateX(0); } }

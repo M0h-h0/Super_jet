@@ -1,0 +1,69 @@
+<div class="view-container">
+  <div class="header-actions">
+    <div class="title-group">
+      <h1>My Profile</h1>
+      <p>Manage your account settings and preferences</p>
+    </div>
+  </div>
+
+  <div class="profile-layout" *ngIf="user">
+    <!-- Left column: Profile Card -->
+    <div class="profile-card content-card">
+      <div class="avatar-large">
+        {{ user.username.substring(0, 2).toUpperCase() }}
+      </div>
+      <h2 class="username">{{ user.username }}</h2>
+      <div class="role-badge" [class.admin]="isAdmin" [class.user]="!isAdmin">
+        {{ isAdmin ? 'Administrator' : 'Passenger' }}
+      </div>
+      
+      <div class="profile-stats mt-large">
+        <div class="stat">
+          <span class="stat-value">{{ isAdmin ? 'Full' : 'Limited' }}</span>
+          <span class="stat-label">Access Level</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value">Active</span>
+          <span class="stat-label">Status</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right column: Details -->
+    <div class="details-card content-card">
+      <div class="card-header">
+        <h2>{{ isAdmin ? 'Admin Information' : 'User Information' }}</h2>
+      </div>
+      
+      <div class="card-body">
+        <div class="info-group">
+          <label>Username</label>
+          <div class="info-value">{{ user.username }}</div>
+        </div>
+        <div class="info-group">
+          <label>Role</label>
+          <div class="info-value">{{ user.role | titlecase }}</div>
+        </div>
+        
+        <div class="admin-panel mt-large" *ngIf="isAdmin">
+          <h3>Admin Privileges</h3>
+          <ul class="privilege-list">
+            <li><span class="icon">✔️</span> Manage all Trips and Routes</li>
+            <li><span class="icon">✔️</span> Manage Fleet (Buses)</li>
+            <li><span class="icon">✔️</span> Modify Ticketing Systems</li>
+            <li><span class="icon">✔️</span> Global Dashboard Access</li>
+          </ul>
+        </div>
+        
+        <div class="user-panel mt-large" *ngIf="!isAdmin">
+          <h3>Passenger Privileges</h3>
+          <ul class="privilege-list">
+            <li><span class="icon">✔️</span> View Available Trips</li>
+            <li><span class="icon">✔️</span> Book New Tickets securely</li>
+            <li><span class="icon">✔️</span> View Personal Booking History</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,86 @@
+<div class="view-container">
+  <div class="header-actions">
+    <div class="title-group">
+      <h1>My Bookings</h1>
+      <p *ngIf="username">Welcome, {{ username }}! Manage your active trips and view your travel history</p>
+      <p *ngIf="!username">Manage your active trips and view your travel history</p>
+    </div>
+    <button class="refresh-btn" (click)="loadMyBookings()" [disabled]="loading">
+      <span *ngIf="!loading">🔄 Refresh</span>
+      <span *ngIf="loading">Loading...</span>
+    </button>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon">🎟️</div>
+      <div class="stat-info">
+        <h3>{{ bookings.length }}</h3>
+        <p>Total Bookings</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="content-card">
+    <div class="card-header">
+      <h2>Booking History & Details</h2>
+    </div>
+
+    <div class="loading-state" *ngIf="loading">
+      <div class="spinner"></div>
+      <p>Fetching your journeys...</p>
+    </div>
+
+    <div class="empty-state" *ngIf="!loading && bookings.length === 0">
+      <div class="empty-icon">🎒</div>
+      <h3>No bookings found</h3>
+      <p *ngIf="username">You haven't booked any trips yet, {{ username }}. Head over to <a routerLink="/trip">Browse Trips</a> to start your journey!</p>
+      <p *ngIf="!username">Please <a routerLink="/login">log in</a> to view your bookings.</p>
+    </div>
+
+    <div class="table-responsive" *ngIf="!loading && bookings.length > 0">
+      <table class="premium-table">
+        <thead>
+          <tr>
+            <th>Ticket ID</th>
+            <th>Trip Details</th>
+            <th>Arrival Time</th>
+            <th>Quantity</th>
+            <th>Seat Number</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let booking of bookings" class="fade-in">
+            <td><span class="badge">#{{ booking.id }}</span></td>
+            <td>
+              <div class="trip-cell">
+                <span class="icon">🚀</span> Trip #{{ booking.trip_id }}
+                <div class="trip-sub" *ngIf="booking.tripDetails">
+                  <small>Bus {{ booking.tripDetails.bus_id }} • Route {{ booking.tripDetails.route_id }}</small>
+                </div>
+              </div>
+            </td>
+            <td>
+              <div class="time-cell" *ngIf="booking.tripDetails">
+                 <span class="icon">🕒</span> {{ formatDate(booking.tripDetails.arrival_time) }}
+              </div>
+              <div class="time-cell" *ngIf="!booking.tripDetails">
+                N/A
+              </div>
+            </td>
+            <td>
+              <div class="qty-badge">{{ booking.quantity || 1 }} ticket(s)</div>
+            </td>
+            <td>
+              <div class="seat-badge">{{ booking.seat_number }}</div>
+            </td>
+            <td>
+              <span class="status-chip confirmed">Confirmed</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,301 @@
+<div class="view-container">
+  <div class="header-actions">
+    <div class="title-group">
+      <h1>Available Trips</h1>
+      <p>Browse and book your next journey with JetTravel</p>
+    </div>
+    <button class="primary-btn pulse" (click)="openAddModal()" *ngIf="authService.isAdmin$ | async">
+      <span class="icon">+</span> Create New Trip
+    </button>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon coach">🚌</div>
+      <div class="stat-info">
+        <h3>{{ trips.length }}</h3>
+        <p>Active Trips</p>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon route">🏷️</div>
+      <div class="stat-info">
+        <h3>{{ getUniqueBuses() }}</h3>
+        <p>Unique Buses</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="content-card">
+    <div class="card-header filters-row">
+      <div class="search-box">
+        <input type="text" [(ngModel)]="searchText" placeholder="Search by Bus or Route ID...">
+      </div>
+      <div class="gov-select">
+        <select [(ngModel)]="selectedGovernment">
+          <option value="">All Governments / Destinations</option>
+          <option *ngFor="let gov of governments" [value]="gov">{{ gov }}</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="premium-table">
+        <thead>
+          <tr>
+            <th>Trip ID</th>
+            <th>Bus ID</th>
+            <th>Route</th>
+            <th>Arrival Time</th>
+            <th>Total Seats</th>
+            <th>Available Seats</th>
+            <th>Price</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let trip of filteredTrips" class="fade-in">
+            <td><span class="badge">#{{ trip.id }}</span></td>
+            <td>
+              <div class="bus-badge">
+                <span class="icon">🚌</span> {{ trip.bus_id }}
+              </div>
+            </td>
+            <td>
+              <div class="route-info">
+                {{ getRouteDetails(trip.route_id) }}
+              </div>
+            </td>
+            <td>
+              <div class="time-cell">
+                <span class="icon">🕒</span> {{ formatDate(trip.arrival_time) }}
+              </div>
+            </td>
+            <td>
+              <div class="seat-info">
+                <span class="total-seats">{{ trip.total_seats || 'N/A' }}</span>
+                <span class="available-seats">{{ trip.available_seats || 'N/A' }}</span>
+              </div>
+            </td>
+            <td>
+              <div class="price-info">
+                <span class="price">${{ trip.price || '0' }}</span>
+              </div>
+            </td>
+            <td>
+              <div class="action-buttons">
+                <!-- User Action - Only for non-admin users -->
+                <button class="book-btn" (click)="openBookingModal(trip)" *ngIf="!(authService.isAdmin$ | async)">
+                  Book Now
+                </button>
+                
+                <!-- Admin Actions -->
+                <ng-container *ngIf="authService.isAdmin$ | async">
+                  <button class="action-btn edit" (click)="openEditModal(trip)" title="Edit">✏️</button>
+                  <button class="action-btn delete" (click)="deleteTrip(trip)" title="Delete">🗑️</button>
+                </ng-container>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Admin Add/Edit Modal -->
+<div class="modal-overlay" *ngIf="showAddModal || showEditModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>{{ showEditModal ? 'Update Trip' : 'Create New Trip' }}</h2>
+      <button class="close-btn" (click)="closeModals()">×</button>
+    </div>
+    <div class="modal-body">
+      <form #tripForm="ngForm">
+        <div class="two-col">
+          <div class="form-group">
+            <label>Bus ID</label>
+            <input type="number" [(ngModel)]="activeTrip.bus_id" name="bus_id" required>
+          </div>
+          <div class="form-group">
+            <label>Route ID</label>
+            <input type="number" [(ngModel)]="activeTrip.route_id" name="route_id" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Arrival Date & Time</label>
+          <input type="datetime-local" [(ngModel)]="activeTrip.arrival_time" name="arrival_time" required>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="secondary-btn" (click)="closeModals()">Cancel</button>
+      <button class="primary-btn" (click)="saveTrip()" [disabled]="!tripForm.form.valid">
+        {{ showEditModal ? 'Update Trip' : 'Create Trip' }}
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- User Booking Modal with Payment -->
+<div class="modal-overlay" *ngIf="showBookingModal">
+  <div class="modal-content booking-modal">
+    <div class="modal-header">
+      <h2>Confirm & Pay for Booking</h2>
+      <button class="close-btn" (click)="closeModals()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="trip-summary">
+        <div class="summary-item">
+          <span class="label">Trip</span>
+          <span class="value">#{{ activeTrip.id }}</span>
+        </div>
+        <div class="summary-item">
+          <span class="label">From</span>
+          <span class="value">{{ getRouteFromLocation(activeTrip.route_id || 0) || 'Unknown' }}</span>
+        </div>
+        <div class="summary-item">
+          <span class="label">To</span>
+          <span class="value">{{ getRouteToLocation(activeTrip.route_id || 0) || 'Unknown' }}</span>
+        </div>
+        <div class="summary-item">
+          <span class="label">Time</span>
+          <span class="value">{{ formatDate(activeTrip.arrival_time || '') }}</span>
+        </div>
+      </div>
+      
+      <div class="form-group mt-large">
+        <label>Passenger Name</label>
+        <input type="text" [(ngModel)]="passengerName" placeholder="Enter your full name" required>
+      </div>
+
+      <div class="form-group">
+        <label>Number of Tickets</label>
+        <div class="quantity-selector">
+          <button class="qty-btn" (click)="ticketQuantity = ticketQuantity > 1 ? ticketQuantity - 1 : 1">-</button>
+          <span class="qty-value">{{ ticketQuantity }}</span>
+          <button class="qty-btn" (click)="ticketQuantity = ticketQuantity < getAvailableSeatsCount() ? ticketQuantity + 1 : ticketQuantity">+</button>
+          <span class="qty-info">(Max: {{ getAvailableSeatsCount() }})</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Seat Selection</label>
+        <div class="seat-info-display">
+          <div class="seat-summary">
+            <span class="available-seats">{{ getAvailableSeatsCount() }} seats available</span>
+            <span class="total-seats">of {{ activeTrip.total_seats || 0 }} total</span>
+          </div>
+        </div>
+        <div class="seat-selection-status" *ngIf="getRemainingSeatsToSelect() > 0">
+          <span class="seats-remaining">Please select {{ getRemainingSeatsToSelect() }} more seat(s)</span>
+        </div>
+        <div class="seat-selection-status completed" *ngIf="getRemainingSeatsToSelect() === 0 && selectedSeats.length > 0">
+          <span class="seats-complete">All seats selected! ({{ selectedSeats.length }}/{{ ticketQuantity }})</span>
+        </div>
+        <div class="seat-selection-grid">
+          <div class="seat-item" 
+               *ngFor="let seat of seatNumbers" 
+               [class.selected]="isSeatSelected(seat)"
+               [class.booked]="seat.includes('(Booked)')"
+               (click)="selectSeat(seat)">
+            <span class="seat-number">{{ seat }}</span>
+            <span class="seat-status" *ngIf="seat.includes('(Booked)')">Booked</span>
+            <span class="seat-status selected" *ngIf="isSeatSelected(seat)">Selected</span>
+          </div>
+        </div>
+        <div class="selected-seat-info" *ngIf="selectedSeats.length > 0">
+          <strong>Selected Seats ({{ selectedSeats.length }}/{{ ticketQuantity }}):</strong> {{ selectedSeats.join(', ') }}
+        </div>
+      </div>
+
+      <div class="form-group payment-section">
+        <label>Payment Method</label>
+        <div class="payment-options">
+          <label class="payment-card" [class.selected]="paymentMethod === 'credit_card'">
+            <input type="radio" [(ngModel)]="paymentMethod" value="credit_card" name="payment">
+            <span class="icon">💳</span> Credit Card
+          </label>
+          <label class="payment-card" [class.selected]="paymentMethod === 'paypal'">
+            <input type="radio" [(ngModel)]="paymentMethod" value="paypal" name="payment">
+            <span class="icon">🅿️</span> PayPal
+          </label>
+          <label class="payment-card" [class.selected]="paymentMethod === 'cash'">
+            <input type="radio" [(ngModel)]="paymentMethod" value="cash" name="payment">
+            <span class="icon">💵</span> Cash on site
+          </label>
+        </div>
+      </div>
+      
+      <!-- CREDIT CARD FIELDS -->
+      <div class="card-fields-group" *ngIf="paymentMethod === 'credit_card'">
+        <div class="form-group">
+          <label>💳 Card Number</label>
+          <div class="input-wrapper">
+            <span class="input-icon">🔢</span>
+            <input type="text" [(ngModel)]="cardNumber" name="cardNumber" 
+              placeholder="1234 5678 9012 3456" maxlength="19" required>
+          </div>
+        </div>
+        <div class="card-row">
+          <div class="form-group">
+            <label>Expiry Date</label>
+            <div class="input-wrapper">
+              <span class="input-icon">📅</span>
+              <input type="text" [(ngModel)]="cardExpiry" name="cardExpiry" 
+                placeholder="MM/YY" maxlength="5" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>CVV</label>
+            <div class="input-wrapper">
+              <span class="input-icon">🔒</span>
+              <input type="password" [(ngModel)]="cardCvv" name="cardCvv" 
+                placeholder="123" maxlength="4" required>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAYPAL FIELDS -->
+      <div class="card-fields-group" *ngIf="paymentMethod === 'paypal'">
+        <div class="form-group">
+          <label>🅿️ PayPal Email</label>
+          <div class="input-wrapper">
+            <span class="input-icon">✉️</span>
+            <input type="email" [(ngModel)]="paypalEmail" name="paypalEmail" 
+              placeholder="your@paypal.com" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>PayPal Password</label>
+          <div class="input-wrapper">
+            <span class="input-icon">🔒</span>
+            <input type="password" [(ngModel)]="paymentAuth" name="paymentAuth" 
+              placeholder="Enter your PayPal password" required>
+          </div>
+        </div>
+      </div>
+
+      <p class="status-msg" [class.error]="bookingStatus.includes('Failed')">{{ bookingStatus }}</p>
+    </div>
+    <div class="modal-footer">
+      <button class="secondary-btn" (click)="closeModals()">Cancel</button>
+      <button class="primary-btn book-confirm" (click)="confirmBooking()" 
+        [disabled]="!passengerName || bookingStatus.includes('Processing') || !isPaymentValid()">
+        🎫 Book Now
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Success Modal -->
+<div class="modal-overlay" *ngIf="showSuccessModal">
+  <div class="modal-content text-center success-modal">
+    <div class="success-icon">✔️</div>
+    <h2>Booking Successful!</h2>
+    <p>Your payment via <strong>{{ paymentMethod | titlecase }}</strong> was processed correctly.</p>
+    <p class="ticket-info">A ticket for Trip #{{ activeTrip.id }} from {{ getRouteFromLocation(activeTrip.route_id || 0) }} to {{ getRouteToLocation(activeTrip.route_id || 0) }} has been assigned to {{ passengerName }}.</p>
+    <button class="primary-btn center-btn mt-large" (click)="closeModals(); router.navigate(['/my-bookings'])">View My Bookings</button>
+  </div>
+</div>
