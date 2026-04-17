@@ -8,7 +8,6 @@ import java.util.List;
 
 @RestController
 @CrossOrigin("*")
-@RequestMapping("/transportation")
 public class TicketController {
 
     TicketRepo ticketRepo;

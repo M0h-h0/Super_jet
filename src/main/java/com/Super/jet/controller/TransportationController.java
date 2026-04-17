@@ -40,7 +40,7 @@ public class TransportationController {
     }
 
     @DeleteMapping("/bus/{id}")
-    public void deleteBus(@PathVariable Long id) {
+    public void deleteBus(@PathVariable long id) {
         service.deleteBus(id);
     }
 
@@ -60,7 +60,7 @@ public class TransportationController {
     }
 
     @DeleteMapping("/trip/{id}")
-    public void deleteTrip(@PathVariable Long id) {
+    public void deleteTrip(@PathVariable long id) {
         service.deleteTrip(id);
     }
 
@@ -80,7 +80,7 @@ public class TransportationController {
     }
 
     @DeleteMapping("/route/{id}")
-    public void deleteRoute(@PathVariable Long id) {
+    public void deleteRoute(@PathVariable long id) {
         service.deleteRoute(id);
     }
 }

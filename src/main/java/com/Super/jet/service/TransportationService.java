@@ -38,7 +38,7 @@ public class TransportationService {
         busRepo.save(bus);
     }
 
-    public void deleteBus(Long id) {
+    public void deleteBus(long id) {
         busRepo.deleteById(id);
     }
 
@@ -54,7 +54,7 @@ public class TransportationService {
         tripRepo.save(trip);
     }
 
-    public void deleteTrip(Long id) {
+    public void deleteTrip(long id) {
         tripRepo.deleteById(id);
     }
 
@@ -70,7 +70,7 @@ public class TransportationService {
         routeRepo.save(route);
     }
 
-    public void deleteRoute(Long id) {
+    public void deleteRoute(long id) {
         routeRepo.deleteById(id);
     }
 }
